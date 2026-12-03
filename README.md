@@ -1,4 +1,4 @@
-# trabalho_ia_3# Comparação entre Regressão Linear Múltipla e SVM na Previsão do Consumo de Energia Elétrica Residencial
+# Análise do Consumo de Energia Elétrica Residencial utilizando Support Vector Machine (SVM)
 
 > **Trabalho Acadêmico**  
 > **Disciplina:** Inteligência Artificial  
@@ -9,32 +9,21 @@
 
 ## 📌 Apresentação do Repositório
 
-Este repositório contém os trabalhos desenvolvidos para a disciplina de **Inteligência Artificial**, cujo objetivo é explorar e comparar diferentes algoritmos de aprendizado de máquina aplicados à análise do consumo de energia elétrica residencial.
+Este repositório contém o trabalho desenvolvido para a disciplina de **Inteligência Artificial**, cujo objetivo é explorar a aplicação de algoritmos de **Support Vector Machine (SVM)** na análise do consumo de energia elétrica residencial.
 
-O projeto utiliza a base de dados **RECS 2020** (*Residential Energy Consumption Survey*), publicada pela *U.S. Energy Information Administration* (EIA).
+A base de dados utilizada é a **RECS 2020** (*Residential Energy Consumption Survey*), publicada pela *U.S. Energy Information Administration* (EIA).
 
-Inicialmente, foi desenvolvido um modelo de **regressão linear múltipla**, responsável por prever o consumo anual de energia elétrica residencial (kWh) a partir de características dos domicílios.
-
-Atualmente, estamos desenvolvendo uma segunda abordagem utilizando **Support Vector Machine (SVM)**, com o propósito de estudar seu funcionamento, explorar a construção de hiperplanos e comparar seu desempenho com o modelo de regressão linear desenvolvido anteriormente.
-
-A utilização da mesma base de dados permitirá avaliar as diferenças entre as abordagens, considerando suas características, resultados e limitações.
-
-### Modelos desenvolvidos
-
-- **Regressão Linear Múltipla:** modelo desenvolvido anteriormente, utilizado como referência para a comparação.
-- **Support Vector Machine (SVM):** modelo em desenvolvimento, que permitirá explorar técnicas de classificação e/ou regressão baseadas em máquinas de vetores de suporte.
+O projeto busca estudar o funcionamento do SVM, explorando conceitos como hiperplanos, margens de separação e vetores de suporte, além de investigar sua aplicação sobre características dos domicílios e seus respectivos padrões de consumo energético.
 
 ---
 
 ## 📊 Base de Dados
 
-A base utilizada é a **RECS 2020**, que originalmente possui 18.496 domicílios e 799 variáveis.
+A base RECS 2020 originalmente possui 18.496 domicílios e 799 variáveis.
 
-Para o primeiro projeto, foram selecionadas 16 colunas, com remoção de registros contendo `-2` (não se aplica) e tratamento de outliers de consumo pelo critério IQR.
+Para o desenvolvimento do projeto, foram selecionadas 16 colunas, com remoção de registros contendo `-2` (não se aplica) e tratamento de outliers de consumo pelo critério IQR.
 
 Após o pré-processamento, foram obtidos **17.179 domicílios** e **16 variáveis** (15 preditoras e a variável-alvo `kwh`).
-
-A intenção é reutilizar essa base nos experimentos com SVM, mantendo uma referência comum para a análise comparativa.
 
 ### Variáveis utilizadas
 
@@ -51,20 +40,14 @@ A fonte original dos dados e os detalhes do conjunto utilizado estão documentad
 
 ---
 
-## 📈 Resultados da Regressão Linear
+## 🎯 Objetivos
 
-Os resultados abaixo correspondem ao primeiro modelo desenvolvido e servirão como referência para a comparação com o SVM.
-
-| Métrica | Valor |
-| :--- | :--- |
-| R² (teste) | 0,3625 |
-| MAE | 3.421,56 kWh |
-| RMSE | 4.412,00 kWh |
-| R² validação cruzada (5 folds) | 0,3523 ± 0,0053 |
-
-O modelo apresentou capacidade de explicação de aproximadamente **36% da variabilidade do consumo energético**.
-
-Os resultados do SVM serão adicionados posteriormente, permitindo uma comparação entre os algoritmos utilizando métricas de avaliação compatíveis.
+- Estudar os fundamentos matemáticos do algoritmo Support Vector Machine.
+- Compreender a construção de hiperplanos e margens de separação.
+- Investigar a influência dos vetores de suporte na definição dos modelos.
+- Aplicar o algoritmo à base de dados RECS 2020.
+- Analisar o comportamento do modelo diante das características dos domicílios.
+- Avaliar o desempenho utilizando métricas adequadas à abordagem adotada.
 
 ---
 
@@ -80,9 +63,9 @@ Os resultados do SVM serão adicionados posteriormente, permitindo uma comparaç
 
 ## 📁 Estrutura do Projeto
 
-A estrutura de diretórios ainda está em desenvolvimento, pois estamos organizando os arquivos para acomodar os dois modelos e suas respectivas análises.
+A estrutura de diretórios ainda está em desenvolvimento e poderá sofrer alterações conforme a implementação dos modelos, organização dos experimentos e geração dos resultados.
 
-A organização atual contempla os dados, scripts, gráficos e relatório do projeto de regressão linear. Os diretórios e arquivos referentes ao SVM serão incorporados conforme o desenvolvimento da segunda etapa.
+Atualmente, o projeto contempla os diretórios de dados, scripts, gráficos e documentação, que serão reorganizados conforme necessário.
 
 ---
 
@@ -93,17 +76,14 @@ A organização atual contempla os dados, scripts, gráficos e relatório do pro
 - **Aprendizado de máquina:** [scikit-learn](https://scikit-learn.org/)
 - **Visualização:** [Matplotlib](https://matplotlib.org/), [Seaborn](https://seaborn.pydata.org/)
 - **Notebook:** [Jupyter](https://jupyter.org/)
-- **Linguagem de Documentação:** [LaTeX](https://www.latex-project.org/) (Modelo abnTeX2 / FAENG UFMT)
 - **Controle de Versão:** Git & GitHub
 
 ---
 
-## 🎯 Objetivo Final
+## 📚 Fonte dos Dados
 
-Ao final do desenvolvimento, espera-se apresentar uma análise comparativa entre a regressão linear múltipla e o SVM, destacando:
+**Residential Energy Consumption Survey (RECS) 2020**
 
-- As diferenças entre os fundamentos matemáticos dos algoritmos.
-- O comportamento dos modelos diante da mesma base de dados.
-- A influência dos parâmetros e do pré-processamento nos resultados.
-- A comparação das métricas de desempenho.
-- As vantagens, limitações e possíveis aplicações de cada abordagem.
+Publicado pela *U.S. Energy Information Administration (EIA)*.
+
+Os dados originais podem ser encontrados no site oficial da [EIA](https://www.eia.gov/consumption/residential/data/2020/).
