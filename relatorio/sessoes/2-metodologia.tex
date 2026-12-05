@@ -1,11 +1,91 @@
-% =====================================================================
-% SEÇÃO DE METODOLOGIA  (cole dentro do seu documento principal)
-%
-% Pacotes necessários no preâmbulo:
-%   \usepackage[utf8]{inputenc}
-%   \usepackage[T1]{fontenc}
-%   \usepackage[brazil]{babel}
-%   \usepackage{amsmath, amssymb}
-% =====================================================================
 
 \chapter{Metodologia}
+
+\section{Base de dados}
+
+Utilizou-se uma base de consumo de energia elétrica residencial com $n = 17.179$ domicílios e 16 variáveis numéricas. A variável resposta é o consumo em quilowatt-hora (kWh), representado pela coluna \texttt{kwh}, enquanto as outras 15 variáveis são utilizadas como preditoras. Elas abrangem características dos moradores, condições climáticas, dimensões do imóvel e quantidade de aparelhos eletrodomésticos.
+
+Os dados originais são provenientes da pesquisa RECS 2020 (EIA, 2024), realizada pela U.S. Energy Information Administration. A base original possui 18.496 domicílios e 799 variáveis. Para este trabalho, foram selecionadas 16 colunas relevantes, removidas 751 linhas com valores de temperatura iguais a $-2$ (não se aplica) e excluídos 566 domicílios com consumo acima de 26.583,46 kWh, considerados valores extremos. Após o pré-processamento, não há valores ausentes nem registros duplicados.
+
+\section{Support Vector Regression}
+
+Como o objetivo é prever uma grandeza contínua (o consumo em kWh) a partir de características dos domicílios, adotou-se o Support Vector Regression (SVR), técnica de regressão baseada em máquinas de vetores de suporte. Diferentemente de modelos estritamente lineares, o SVR permite representar relações não lineares entre as variáveis por meio de funções denominadas kernels.
+
+O método busca construir uma função de previsão que apresente boa capacidade de generalização, controlando simultaneamente a complexidade do modelo e os erros cometidos. Para isso, utiliza uma margem de tolerância $\epsilon$, dentro da qual os erros não são penalizados. A função de regressão pode ser representada por
+
+\begin{equation}
+	f(\mathbf{x}) = \mathbf{w}^{T}\phi(\mathbf{x}) + b,
+\end{equation}
+
+em que $\mathbf{x}$ representa o vetor de atributos de uma residência, $\phi(\mathbf{x})$ é a transformação dos atributos para um espaço de características, $\mathbf{w}$ é o vetor de pesos e $b$ é o termo independente.
+
+Neste trabalho, utilizou-se o kernel de função de base radial (RBF), que permite representar relações não lineares entre os atributos. Sua definição é
+
+\begin{equation}
+	K(\mathbf{x}_i,\mathbf{x}_j) =
+	\exp\left(-\gamma \|\mathbf{x}_i-\mathbf{x}_j\|^2\right),
+\end{equation}
+
+em que $\gamma$ controla a influência de cada observação sobre as demais. Valores maiores tornam essa influência mais localizada, enquanto valores menores produzem uma influência mais ampla.
+
+O treinamento do SVR envolve a minimização de uma função objetivo que equilibra a complexidade do modelo e os erros que ultrapassam a margem $\epsilon$:
+
+\begin{equation}
+	\begin{aligned}
+		\min_{\mathbf{w},b,\xi_i,\xi_i^*}\quad
+		&\frac{1}{2}\|\mathbf{w}\|^2
+		+ C\sum_{i=1}^{n}(\xi_i+\xi_i^*)\\
+		\text{sujeito a}\quad
+		&y_i-f(\mathbf{x}_i)\leq\epsilon+\xi_i,\\
+		&f(\mathbf{x}_i)-y_i\leq\epsilon+\xi_i^*,\\
+		&\xi_i,\xi_i^*\geq 0.
+	\end{aligned}
+\end{equation}
+
+Nessa formulação, $C$ controla a penalização dos erros que ultrapassam a margem de tolerância, enquanto $\xi_i$ e $\xi_i^*$ representam as variáveis de folga associadas a esses erros.
+
+\section{Estimação e treinamento}
+
+A implementação foi realizada em Python, utilizando a classe \texttt{SVR} da biblioteca scikit-learn. Antes do treinamento, aplicou-se o método \texttt{RobustScaler}, responsável por transformar as variáveis preditoras utilizando a mediana e a amplitude interquartil. Essa etapa é importante porque o SVR utiliza distâncias entre observações no cálculo do kernel, sendo sensível às diferenças de escala entre os atributos.
+
+Os dados foram divididos aleatoriamente em 80\% para treino (13.743 domicílios) e 20\% para teste (3.436), com semente fixa (\texttt{random\_state = 42}), garantindo a reprodutibilidade da divisão. O escalonamento e o treinamento foram organizados em um \textit{Pipeline}, de modo que o transformador seja ajustado apenas com os dados de treinamento.
+
+Foram experimentadas diferentes combinações de hiperparâmetros, considerando os valores de $C$, $\epsilon$ e $\gamma$. A configuração selecionada para o modelo final utiliza kernel RBF, $C = 2000$, $\epsilon = 20$ e $\gamma = \text{auto}$. Nessa última configuração, o valor de $\gamma$ é definido pelo inverso da quantidade de atributos de entrada.
+
+Após o ajuste, o modelo foi utilizado para realizar previsões nos conjuntos de treino e teste. Adicionalmente, aplicou-se validação cruzada com cinco partições sobre o conjunto de treinamento. Em cada rodada, quatro partes são utilizadas para ajuste e uma para validação, alternando-se a parte reservada. Ao final, são calculadas a média e o desvio padrão do $R^2$, permitindo avaliar a estabilidade do modelo diante de diferentes divisões dos dados.
+
+\section{Métricas de avaliação}
+
+Para avaliar o desempenho do modelo, foram utilizadas quatro métricas: erro quadrático médio (MSE), raiz do erro quadrático médio (RMSE), erro absoluto médio (MAE) e coeficiente de determinação ($R^2$). Sejam $y_i$ o valor observado, $\hat{y}_i$ o valor previsto, $\bar{y}$ a média dos valores observados e $n$ o número de amostras avaliadas.
+
+\begin{itemize}
+	\item \textbf{MSE (erro quadrático médio):}
+	\begin{equation}
+		MSE = \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2.
+	\end{equation}
+	Calcula a média dos erros elevados ao quadrado, penalizando mais intensamente os erros de maior magnitude. Sua unidade é kWh$^2$.
+	
+	\item \textbf{RMSE (raiz do erro quadrático médio):}
+	\begin{equation}
+		RMSE = \sqrt{MSE}.
+	\end{equation}
+	Corresponde à raiz quadrada do MSE, permitindo interpretar a magnitude dos erros na mesma unidade do consumo (kWh).
+	
+	\item \textbf{MAE (erro absoluto médio):}
+	\begin{equation}
+		MAE = \frac{1}{n}\sum_{i=1}^{n}|y_i-\hat{y}_i|.
+	\end{equation}
+	Representa a média das diferenças absolutas entre os valores observados e previstos, indicando o erro médio das previsões em kWh.
+	
+	\item \textbf{$R^2$ (coeficiente de determinação):}
+	\begin{equation}
+		R^2 = 1 -
+		\frac{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}
+		{\sum_{i=1}^{n}(y_i-\bar{y})^2}.
+	\end{equation}
+	Indica a proporção da variabilidade do consumo explicada pelo modelo. Um valor igual a 1 representa previsões perfeitas, enquanto valores próximos de 0 indicam desempenho semelhante ao de um modelo que prevê sempre a média. Valores negativos indicam desempenho inferior a essa referência.
+\end{itemize}
+
+As métricas foram calculadas separadamente nos conjuntos de treino e teste. A comparação entre esses resultados permite verificar se o modelo apresenta diferenças significativas de desempenho entre os dados utilizados no ajuste e aqueles não utilizados durante essa etapa.
+
+Também foi considerada a média e o desvio padrão do $R^2$ obtidos na validação cruzada. Uma média próxima ao resultado do teste e um desvio padrão reduzido indicam maior estabilidade diante de diferentes divisões dos dados.

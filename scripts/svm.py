@@ -74,7 +74,7 @@ def treinar_modelo(caminho=ARQUIVO, validar=False):
     # Validação cruzada opcional
     if validar:
         cv = cross_val_score(
-            criar_modelo(), X, y, cv=5, scoring="r2"
+            criar_modelo(), X_train, y_train, cv=5, scoring="r2"
         )
 
         cv_media = cv.mean()
