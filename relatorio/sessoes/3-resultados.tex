@@ -1,3 +1,67 @@
 
 \chapter{Resultados}
 
+\section{Desempenho geral do modelo}
+
+Após o treinamento da SVR, foram avaliadas as métricas de desempenho nos conjuntos de treino e teste. O modelo apresentou coeficiente de determinação ($R^2$) de 0,3718 no treino e 0,3692 no teste, indicando que aproximadamente 37,18\% e 36,92\% da variabilidade do consumo de energia elétrica, respectivamente, são explicadas pelas variáveis utilizadas.
+
+A proximidade entre os valores de $R^2$ dos dois conjuntos indica que o modelo apresentou comportamento semelhante nos dados utilizados durante o treinamento e nos dados não utilizados nessa etapa. Portanto, não há evidência significativa de sobreajuste.
+
+Em relação aos erros, o MAE foi de 3.241,69 kWh no treino e 3.247,90 kWh no teste, enquanto o RMSE foi de 4.416,94 kWh e 4.389,03 kWh, respectivamente. O MSE foi de 19.509.363,70 kWh$^2$ no treino e 19.263.573,48 kWh$^2$ no teste. Esses valores indicam que as previsões ainda apresentam diferenças consideráveis em relação aos consumos observados.
+
+A validação cruzada com cinco partições apresentou $R^2$ médio de 0,3464, com desvio padrão de 0,0071. A baixa variação entre as partições indica estabilidade no desempenho do modelo diante de diferentes divisões dos dados.
+
+\section{Comparação com a regressão linear}
+
+Para comparar os resultados com o trabalho anterior, a regressão linear múltipla foi treinada novamente com a mesma divisão dos dados (\texttt{random\_state = 42}). Dessa forma, os dois modelos foram avaliados com os mesmos domicílios de teste.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figuras/svr_01_comparacao_metricas.png}
+	\caption{Comparação entre as métricas da regressão linear múltipla e da SVR no conjunto de teste.}
+	\label{fig:comparacao_metricas}
+\end{figure}
+
+No conjunto de teste, a regressão linear apresentou $R^2$ de 0,3625, MAE de 3.421,56 kWh e RMSE de 4.412,00 kWh, enquanto a SVR apresentou $R^2$ de 0,3692, MAE de 3.247,90 kWh e RMSE de 4.389,03 kWh. Portanto, a SVR apresentou desempenho um pouco melhor, principalmente no MAE.
+
+Na validação cruzada com cinco partições sobre o conjunto de treino, a regressão linear apresentou $R^2$ médio de 0,3490, com desvio padrão de 0,0081, valor um pouco superior ao da SVR (0,3464). No trabalho anterior, o valor de 0,3523 foi obtido com a validação cruzada sobre todos os dados. Dessa forma, a diferença entre os dois modelos é pequena.
+
+
+\section{Comparação entre valores reais e previstos}
+
+Para avaliar visualmente a capacidade preditiva dos modelos, foram comparados os valores reais e previstos de consumo no conjunto de teste. A linha diagonal representa a situação ideal, na qual os valores previstos seriam exatamente iguais aos observados.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figuras/svr_02_real_vs_previsto.png}
+	\caption{Comparação entre os valores reais e previstos de consumo no conjunto de teste, para a regressão linear e a SVR.}
+	\label{fig:real_previsto}
+\end{figure}
+
+A distribuição dos pontos em relação à linha de referência permite observar a proximidade entre as previsões e os valores reais. Embora exista uma tendência de acompanhamento dos valores observados, a dispersão dos pontos indica que os dois modelos ainda apresentam erros consideráveis, resultado compatível com os coeficientes de determinação obtidos.
+
+\section{Análise dos resíduos}
+
+Os resíduos correspondem à diferença entre o consumo real e o consumo previsto pelo modelo. Valores positivos representam situações em que o modelo subestimou o consumo, enquanto valores negativos indicam superestimação.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{figuras/svr_03_residuos.png}
+	\caption{Distribuição dos resíduos em função dos valores previstos, para a regressão linear e a SVR.}
+	\label{fig:residuos}
+\end{figure}
+
+A análise dos resíduos permite investigar possíveis padrões nos erros de previsão. Em um modelo adequado, espera-se que os resíduos estejam distribuídos aleatoriamente ao redor da linha zero, sem apresentar tendências sistemáticas. A presença de padrões pode indicar limitações na representação da relação entre as variáveis pelos modelos.
+
+\section{Análise dos vetores de suporte}
+
+Os vetores de suporte são os domicílios do conjunto de treino que ficam sobre a borda ou fora do tubo de tolerância $f(\mathbf{x}) \pm \epsilon$. Os domicílios dentro do tubo não são penalizados e não são vetores de suporte.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{figuras/svr_04_vetores_suporte.png}
+	\caption{Resíduos de treino da SVR perto do tubo $f(\mathbf{x}) \pm \epsilon$. Os círculos indicam os vetores de suporte.}
+	\label{fig:vetores_suporte}
+\end{figure}
+
+Dos 13.743 domicílios de treino, 13.695 (99,65\%) são vetores de suporte. Isso ocorre porque a margem $\epsilon = 20$ kWh é muito pequena em comparação com os erros do modelo, de modo que quase todos os domicílios ficam fora do tubo.
