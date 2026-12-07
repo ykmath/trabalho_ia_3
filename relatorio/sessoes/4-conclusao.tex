@@ -1,2 +1,13 @@
-
 \chapter{Conclusão}
+
+O presente trabalho teve como objetivo prever o consumo anual de energia elétrica residencial por meio do \textit{Support Vector Regression} (SVR) com kernel RBF e comparar seu desempenho com o da regressão linear múltipla do trabalho anterior, usando a mesma base de dados e a mesma divisão entre treino e teste.
+
+O SVR, com $C = 2000$, $\epsilon = 20$ e $\gamma = \text{auto}$, obteve $R^2$ de 0,3692 no conjunto de teste, MAE de 3.247,90 kWh e RMSE de 4.389,03 kWh. A regressão linear obteve, nos mesmos dados, $R^2$ de 0,3625, MAE de 3.421,56 kWh e RMSE de 4.412,00 kWh. O SVR foi, portanto, um pouco melhor nas três métricas. A diferença é pequena no $R^2$ (cerca de 0,007) e no RMSE (cerca de 0,5\%), e maior no MAE, com redução de aproximadamente 5\%. Na validação cruzada com cinco partições sobre o conjunto de treino, a regressão linear teve $R^2$ médio de 0,3490 e o SVR, de 0,3464, uma diferença que também é pequena.
+
+Quanto à generalização, o $R^2$ do SVR foi de 0,3718 no treino e 0,3692 no teste, e o desvio padrão da validação cruzada foi baixo (0,0071). Isso indica comportamento estável e sem evidência significativa de sobreajuste. A análise dos gráficos de valores reais e previstos e dos resíduos mostrou padrões semelhantes nos dois modelos, com dispersão considerável em torno da linha de referência, compatível com os coeficientes de determinação obtidos.
+
+Na análise dos vetores de suporte, 13.695 dos 13.743 domicílios de treino (99,65\%) ficaram sobre a borda ou fora do tubo $f(\mathbf{x}) \pm \epsilon$. Isso ocorre porque a margem $\epsilon = 20$ kWh é muito pequena diante dos erros do modelo, que são da ordem de milhares de kWh. Na prática, quase todas as observações influenciam a função ajustada, e o modelo se aproxima de uma regressão com perda absoluta, em vez de ignorar os pontos bem previstos.
+
+Conclui-se que o uso de um modelo não linear trouxe uma melhora modesta e não alterou o panorama geral: o SVR, assim como a regressão linear, explicou cerca de 37\% da variabilidade do consumo. Isso sugere que a principal limitação está nas informações disponíveis, ou seja, nas variáveis preditoras, e não apenas na forma da função usada para relacioná-las ao consumo. Além disso, o SVR perde em interpretabilidade, pois não fornece coeficientes por variável como a regressão linear, e esse custo deve ser pesado diante de um ganho tão pequeno.
+
+Como trabalhos futuros, sugere-se investigar valores maiores de $\epsilon$, mais compatíveis com a escala dos erros, e uma busca sistemática de hiperparâmetros. Também podem ser incluídas outras variáveis preditoras, aplicadas técnicas de seleção de atributos e testados outros modelos de aprendizado de máquina capazes de representar relações não lineares, como árvores de decisão e redes neurais, comparando-os com os resultados obtidos neste trabalho e no anterior.

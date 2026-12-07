@@ -1,2 +1,11 @@
 \chapter{Introdução}
 
+O consumo de energia elétrica residencial varia de uma casa para outra e depende de fatores como o número de moradores, o clima, o tamanho do imóvel e a quantidade de aparelhos. Prever esse consumo é um problema de aprendizado supervisionado, no qual o algoritmo recebe exemplos de entradas e saídas e aprende uma função capaz de estimar a saída para entradas novas \cite{russell2013}. Como o consumo em kWh é uma grandeza contínua, trata-se de um problema de regressão \cite{faceli2011}.
+
+No trabalho anterior (T2), esse problema foi abordado com a regressão linear múltipla, que estima o consumo como uma soma ponderada das variáveis de entrada. O modelo é simples e fácil de interpretar, mas obteve coeficiente de determinação ($R^2$) de 0,3625 no conjunto de teste, explicando pouco mais de um terço da variabilidade do consumo. Uma possível causa é que o modelo só representa relações lineares entre as variáveis e o consumo.
+
+Neste trabalho (T3), utiliza-se o \textit{Support Vector Regression} (SVR), que é a versão para regressão das máquinas de vetores de suporte (\textit{Support Vector Machines}, SVM). As SVM constroem a função de decisão a partir de um subconjunto das observações de treinamento, os vetores de suporte, e controlam a complexidade do modelo para favorecer a generalização \cite{faceli2011}. Com o uso de funções \textit{kernel}, elas conseguem representar relações não lineares sem que as transformações das variáveis precisem ser feitas explicitamente \cite{russell2013, faceli2011}. No SVR, define-se ainda uma margem de tolerância $\epsilon$, dentro da qual os erros de previsão não são penalizados.
+
+O objetivo é prever o consumo anual de energia elétrica das residências com o SVR e comparar o resultado com o da regressão linear múltipla do T2. Os dados são os mesmos, provenientes do RECS 2020, pesquisa da U.S. Energy Information Administration com domicílios dos Estados Unidos \cite{eia2020recs}. A divisão entre treino e teste também é a mesma, de modo que os dois modelos são avaliados nos mesmos domicílios. Assim, as diferenças observadas podem ser atribuídas ao modelo, e não à amostra.
+
+O Capítulo 2 apresenta a base de dados, o SVR e as métricas de avaliação. O Capítulo 3 mostra os resultados e a comparação com a regressão linear, e o Capítulo 4 apresenta a conclusão.
